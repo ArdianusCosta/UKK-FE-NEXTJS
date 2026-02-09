@@ -2,19 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Download } from 'lucide-react';
+import Link from 'next/link';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
-import { AlatTable } from '@/components/AlatTable';
-import { AlatFormDialog } from '@/components/AlatFormDialog';
-import { DeleteConfirmDialog } from '@/components/DeleteConfirmDialog';
+import AlatTable from '@/components/AlatTable';
 
 export default function AlatPeminjaman() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [editingAlat, setEditingAlat] = useState(null);
-  const [deletingAlat, setDeletingAlat] = useState(null);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
@@ -30,31 +25,6 @@ export default function AlatPeminjaman() {
       localStorage.setItem('theme', 'dark');
     }
   }, []);
-
-  const handleAddAlat = () => {
-    setEditingAlat(null);
-    setIsFormOpen(true);
-  };
-
-  const handleEditAlat = (alat) => {
-    setEditingAlat(alat);
-    setIsFormOpen(true);
-  };
-
-  const handleDeleteAlat = (alat) => {
-    setDeletingAlat(alat);
-    setIsDeleteOpen(true);
-  };
-
-  const handleFormClose = () => {
-    setIsFormOpen(false);
-    setEditingAlat(null);
-  };
-
-  const handleDeleteClose = () => {
-    setIsDeleteOpen(false);
-    setDeletingAlat(null);
-  };
 
   return (
     <div className="flex h-screen dark:bg-zinc-950 bg-white">
@@ -81,13 +51,12 @@ export default function AlatPeminjaman() {
                   <Download className="h-4 w-4" />
                   <span className="hidden sm:inline">Export</span>
                 </button>
-                <button 
-                  onClick={handleAddAlat}
-                  className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors shadow-[0_0_15px_rgba(220,38,38,0.3)]"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>Tambah Alat</span>
-                </button>
+                <Link href="/alat/tambah">
+                  <button className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors shadow-[0_0_15px_rgba(220,38,38,0.3)]">
+                    <Plus className="h-4 w-4" />
+                    <span>Tambah Alat</span>
+                  </button>
+                </Link>
               </div>
             </div>
 
@@ -116,28 +85,11 @@ export default function AlatPeminjaman() {
             <div className="pt-4">
               <AlatTable 
                 searchValue={searchValue}
-                onEdit={handleEditAlat}
-                onDelete={handleDeleteAlat}
               />
             </div>
           </div>
         </main>
       </div>
-
-      {/* Form Dialog */}
-      <AlatFormDialog 
-        isOpen={isFormOpen}
-        onClose={handleFormClose}
-        editingAlat={editingAlat}
-      />
-
-      {/* Delete Confirmation Dialog */}
-      <DeleteConfirmDialog 
-        isOpen={isDeleteOpen}
-        onClose={handleDeleteClose}
-        item={deletingAlat}
-        itemType="alat"
-      />
     </div>
   );
 }

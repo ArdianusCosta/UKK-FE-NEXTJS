@@ -72,7 +72,7 @@ export default function Dashboard() {
             {/* Welcome Section */}
             <div className="space-y-2">
               <h1 className="text-3xl font-bold dark:text-white text-gray-900">Dashboard</h1>
-              <p className="dark:text-gray-400 text-gray-600">Selamat datang di Sistem Peminjaman Alat</p>
+              <p className="dark:text-gray-400 text-gray-600">Selamat datang di Sistem Peminjaman Alat SiPinjam</p>
             </div>
 
             {/* Stats Grid */}

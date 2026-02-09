@@ -23,7 +23,6 @@ export function AlatFormDialog({ isOpen, onClose, editingAlat }: AlatFormDialogP
     kategori: editingAlat?.kategori || '',
     merek: editingAlat?.merek || '',
     model: editingAlat?.model || '',
-    tahun: editingAlat?.tahun || '',
     kondisi: editingAlat?.kondisi || '',
     lokasi: editingAlat?.lokasi || '',
     deskripsi: editingAlat?.deskripsi || '',
@@ -64,7 +63,7 @@ export function AlatFormDialog({ isOpen, onClose, editingAlat }: AlatFormDialogP
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="dark:bg-zinc-900 bg-white dark:border-red-900/20 border-gray-200 max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="dark:bg-zinc-900 bg-white dark:border-red-900/20 border-gray-200 max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="dark:text-white text-gray-900">
             {isEditing ? 'Edit Alat' : 'Tambah Alat Baru'}
@@ -177,18 +176,6 @@ export function AlatFormDialog({ isOpen, onClose, editingAlat }: AlatFormDialogP
                 value={formData.model}
                 onChange={(e) => handleInputChange('model', e.target.value)}
                 placeholder="Contoh: GSB 13 RE"
-                className="dark:bg-zinc-800 dark:border-red-900/30 border-gray-300 dark:text-white text-gray-900"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="tahun" className="dark:text-white text-gray-900">Tahun Pembuatan</Label>
-              <Input
-                id="tahun"
-                type="number"
-                value={formData.tahun}
-                onChange={(e) => handleInputChange('tahun', e.target.value)}
-                placeholder="Contoh: 2023"
                 className="dark:bg-zinc-800 dark:border-red-900/30 border-gray-300 dark:text-white text-gray-900"
               />
             </div>

@@ -2,18 +2,18 @@
 
 import { useState, useMemo } from 'react';
 import { Edit, Trash2, Eye, MoreHorizontal, Package, Wrench, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { usePagination } from '@/hooks/use-pagination';
 import { CustomPagination } from '@/components/CustomPagination';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface AlatTableProps {
   searchValue: string;
-  onEdit: (alat: any) => void;
-  onDelete: (alat: any) => void;
 }
 
 // Mock data for demonstration
@@ -88,12 +88,290 @@ const mockAlatData = [
     status: 'tersedia',
     gambar: '/api/placeholder/100/100',
   },
+  {
+    id: 6,
+    kode: 'TL-006',
+    nama: 'Drill Battery Ryobi',
+    kategori: 'Elektronik',
+    merek: 'Ryobi',
+    model: 'RID18L-0',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang A, Rak 3',
+    stok: 4,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 7,
+    kode: 'TL-007',
+    nama: 'Kunci Inggris Set',
+    kategori: 'Mekanik',
+    merek: 'Tekiro',
+    model: 'TKR-120',
+    tahun: '2021',
+    kondisi: 'Baik',
+    lokasi: 'Gudang B, Rak 1',
+    stok: 10,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 8,
+    kode: 'TL-008',
+    nama: 'Multimeter Digital',
+    kategori: 'Elektronik',
+    merek: 'Fluke',
+    model: '117',
+    tahun: '2022',
+    kondisi: 'Baik',
+    lokasi: 'Gudang C, Rak 2',
+    stok: 3,
+    status: 'dipinjam',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 9,
+    kode: 'TL-009',
+    nama: 'Gergaji Circular',
+    kategori: 'Mekanik',
+    merek: 'Makita',
+    model: '5007MG',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang A, Rak 4',
+    stok: 2,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 10,
+    kode: 'TL-010',
+    nama: 'Heat Gun',
+    kategori: 'Elektronik',
+    merek: 'Bosch',
+    model: 'GHG 660 DCE',
+    tahun: '2022',
+    kondisi: 'Cukup Baik',
+    lokasi: 'Gudang C, Rak 3',
+    stok: 1,
+    status: 'maintenance',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 11,
+    kode: 'TL-011',
+    nama: 'Obeng Set Phillips',
+    kategori: 'Mekanik',
+    merek: 'Stanley',
+    model: 'FMHT66021',
+    tahun: '2021',
+    kondisi: 'Baik',
+    lokasi: 'Gudang B, Rak 2',
+    stok: 15,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 12,
+    kode: 'TL-012',
+    nama: 'Laser Meter',
+    kategori: 'Elektronik',
+    merek: 'Bosch',
+    model: 'GLM 40',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang C, Rak 4',
+    stok: 2,
+    status: 'dipinjam',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 13,
+    kode: 'TL-013',
+    nama: 'Air Compressor',
+    kategori: 'Mekanik',
+    merek: 'Krisbow',
+    model: 'KW2100889',
+    tahun: '2022',
+    kondisi: 'Baik',
+    lokasi: 'Gudang D, Rak 1',
+    stok: 1,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 14,
+    kode: 'TL-014',
+    nama: 'Oscilloscope',
+    kategori: 'Elektronik',
+    merek: 'Rigol',
+    model: 'DS1054Z',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang C, Rak 5',
+    stok: 1,
+    status: 'maintenance',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 15,
+    kode: 'TL-015',
+    nama: 'Impact Wrench',
+    kategori: 'Elektronik',
+    merek: 'DeWalt',
+    model: 'DCF899P2',
+    tahun: '2022',
+    kondisi: 'Baik',
+    lokasi: 'Gudang A, Rak 5',
+    stok: 3,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 16,
+    kode: 'TL-016',
+    nama: 'Router Wood',
+    kategori: 'Mekanik',
+    merek: 'Makita',
+    model: 'RP2301FCX',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang D, Rak 2',
+    stok: 2,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 17,
+    kode: 'TL-017',
+    nama: 'Power Supply',
+    kategori: 'Elektronik',
+    merek: 'Tektronix',
+    model: 'PS503',
+    tahun: '2021',
+    kondisi: 'Cukup Baik',
+    lokasi: 'Gudang C, Rak 6',
+    stok: 2,
+    status: 'dipinjam',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 18,
+    kode: 'TL-018',
+    nama: 'Jigsaw',
+    kategori: 'Mekanik',
+    merek: 'Bosch',
+    model: 'GST 85 PBE',
+    tahun: '2022',
+    kondisi: 'Baik',
+    lokasi: 'Gudang D, Rak 3',
+    stok: 3,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 19,
+    kode: 'TL-019',
+    nama: 'Function Generator',
+    kategori: 'Elektronik',
+    merek: 'Rigol',
+    model: 'DG1022Z',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang C, Rak 7',
+    stok: 1,
+    status: 'maintenance',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 20,
+    kode: 'TL-020',
+    nama: 'Planer Wood',
+    kategori: 'Mekanik',
+    merek: 'Makita',
+    model: 'KP0800XK',
+    tahun: '2022',
+    kondisi: 'Baik',
+    lokasi: 'Gudang D, Rak 4',
+    stok: 2,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 21,
+    kode: 'TL-021',
+    nama: 'Spectrum Analyzer',
+    kategori: 'Elektronik',
+    merek: 'Keysight',
+    model: 'N9020B',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang C, Rak 8',
+    stok: 1,
+    status: 'rusak',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 22,
+    kode: 'TL-022',
+    nama: 'Bench Drill',
+    kategori: 'Mekanik',
+    merek: 'Krisbow',
+    model: 'KW2100890',
+    tahun: '2021',
+    kondisi: 'Rusak Ringan',
+    lokasi: 'Gudang D, Rak 5',
+    stok: 1,
+    status: 'maintenance',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 23,
+    kode: 'TL-023',
+    nama: 'Logic Analyzer',
+    kategori: 'Elektronik',
+    merek: 'Saleae',
+    model: 'Logic 8',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang C, Rak 9',
+    stok: 2,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 24,
+    kode: 'TL-024',
+    nama: 'Table Saw',
+    kategori: 'Mekanik',
+    merek: 'DeWalt',
+    model: 'DWE7485',
+    tahun: '2022',
+    kondisi: 'Baik',
+    lokasi: 'Gudang D, Rak 6',
+    stok: 1,
+    status: 'tersedia',
+    gambar: '/api/placeholder/100/100',
+  },
+  {
+    id: 25,
+    kode: 'TL-025',
+    nama: 'Signal Generator',
+    kategori: 'Elektronik',
+    merek: 'Rigol',
+    model: 'DG4062',
+    tahun: '2023',
+    kondisi: 'Baik',
+    lokasi: 'Gudang C, Rak 10',
+    stok: 1,
+    status: 'dipinjam',
+    gambar: '/api/placeholder/100/100',
+  },
 ];
 
-export function AlatTable({ searchValue, onEdit, onDelete }: AlatTableProps) {
-  const [currentPage, setCurrentPage] = useState(1);
+export default function AlatTable({ searchValue }: AlatTableProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const itemsPerPage = 10;
 
   // Filter data based on search
   const filteredData = useMemo(() => {
@@ -109,25 +387,32 @@ export function AlatTable({ searchValue, onEdit, onDelete }: AlatTableProps) {
     );
   }, [searchValue]);
 
-  // Pagination
-  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
+  // Use pagination hook
+  const {
+    currentPage,
+    totalPages,
+    paginatedData,
+    startIndex,
+    endIndex,
+    setCurrentPage,
+  } = usePagination({
+    data: filteredData,
+    itemsPerPage: 10,
+  });
 
   const getStatusBadge = (status: string) => {
-    const variants: Record<string, { variant: string; icon: React.ReactNode }> = {
-      tersedia: { variant: 'default', icon: <Package className="h-3 w-3" /> },
-      dipinjam: { variant: 'secondary', icon: <Package className="h-3 w-3" /> },
-      maintenance: { variant: 'outline', icon: <Wrench className="h-3 w-3" /> },
-      rusak: { variant: 'destructive', icon: <AlertCircle className="h-3 w-3" /> },
+    const variants: Record<string, { variant: string; icon?: React.ReactNode }> = {
+      tersedia: { variant: 'default' },
+      dipinjam: { variant: 'secondary' },
+      maintenance: { variant: 'outline' },
+      rusak: { variant: 'destructive' },
     };
     
-    const config = variants[status] || variants.tersedia;
+    const config = variants[status] || { variant: 'secondary' };
     
     return (
-      <Badge variant={config.variant as any} className="flex items-center gap-1">
-        {config.icon}
-        <span className="capitalize">{status}</span>
+      <Badge variant={config.variant as any} className="dark:border-red-900/30 border-gray-300">
+        {status.charAt(0).toUpperCase() + status.slice(1)}
       </Badge>
     );
   };
@@ -171,10 +456,6 @@ export function AlatTable({ searchValue, onEdit, onDelete }: AlatTableProps) {
           <CardTitle className="dark:text-white text-gray-900">
             Daftar Alat ({filteredData.length})
           </CardTitle>
-          
-          <div className="flex items-center gap-2 text-sm dark:text-gray-400 text-gray-600">
-            <span>Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredData.length)} dari {filteredData.length}</span>
-          </div>
         </div>
       </CardHeader>
       
@@ -208,7 +489,9 @@ export function AlatTable({ searchValue, onEdit, onDelete }: AlatTableProps) {
                         />
                       </div>
                       <div>
-                        <div className="font-medium dark:text-white text-gray-900">{alat.nama}</div>
+                        <Badge variant="outline" className="dark:border-red-900/30 border-gray-300 dark:text-white text-gray-900 mb-1">
+                          {alat.nama}
+                        </Badge>
                         <div className="text-sm dark:text-gray-400 text-gray-500">{alat.merek} {alat.model}</div>
                       </div>
                     </div>
@@ -232,26 +515,29 @@ export function AlatTable({ searchValue, onEdit, onDelete }: AlatTableProps) {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="dark:bg-zinc-900 dark:border-red-900/30 border-gray-200">
                         <DropdownMenuItem 
-                          onClick={() => console.log('View detail', alat)}
                           className="dark:text-white text-gray-900 dark:hover:bg-zinc-800 hover:bg-gray-100"
                         >
-                          <Eye className="h-4 w-4 mr-2" />
-                          Lihat Detail
+                          <Link href={`/alat/${alat.id}`} className="flex items-center gap-2 w-full">
+                            <Eye className="h-4 w-4" />
+                            Lihat Detail
+                          </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem 
-                          onClick={() => onEdit(alat)}
                           className="dark:text-white text-gray-900 dark:hover:bg-zinc-800 hover:bg-gray-100"
                         >
-                          <Edit className="h-4 w-4 mr-2" />
-                          Edit
+                          <Link href={`/alat/${alat.id}/edit`} className="flex items-center gap-2 w-full">
+                            <Edit className="h-4 w-4" />
+                            Edit
+                          </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="dark:border-red-900/20 border-gray-200" />
                         <DropdownMenuItem 
-                          onClick={() => onDelete(alat)}
                           className="dark:text-red-400 text-red-600 dark:hover:bg-red-900/20 hover:bg-red-50"
                         >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          Hapus
+                          <Link href={`/alat/${alat.id}/delete`} className="flex items-center gap-2 w-full">
+                            <Trash2 className="h-4 w-4" />
+                            Hapus
+                          </Link>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -277,7 +563,9 @@ export function AlatTable({ searchValue, onEdit, onDelete }: AlatTableProps) {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <h3 className="font-medium dark:text-white text-gray-900 truncate">{alat.nama}</h3>
+                      <Badge variant="outline" className="dark:border-red-900/30 border-gray-300 dark:text-white text-gray-900">
+                        {alat.nama}
+                      </Badge>
                       {getStatusBadge(alat.status)}
                     </div>
                     <div className="space-y-1 text-sm">
@@ -297,20 +585,22 @@ export function AlatTable({ searchValue, onEdit, onDelete }: AlatTableProps) {
                       <Button 
                         variant="outline" 
                         size="sm"
-                        onClick={() => onEdit(alat)}
-                        className="dark:border-red-900/30 border-gray-300 dark:text-white text-gray-900"
+                        className="dark:border-red-900/30 border-gray-300 dark:text-white text-gray-900 hover:dark:bg-zinc-800 hover:bg-gray-100"
                       >
-                        <Edit className="h-3 w-3 mr-1" />
-                        Edit
+                        <Link href={`/alat/${alat.id}/edit`} className="flex items-center gap-1">
+                          <Edit className="h-3 w-3" />
+                          Edit
+                        </Link>
                       </Button>
                       <Button 
                         variant="outline" 
                         size="sm"
-                        onClick={() => onDelete(alat)}
-                        className="dark:border-red-900/30 border-gray-300 dark:text-red-400 text-red-600"
+                        className="dark:border-red-900/30 border-gray-300 dark:text-red-400 text-red-600 hover:dark:bg-red-900/20 hover:bg-red-50"
                       >
-                        <Trash2 className="h-3 w-3 mr-1" />
-                        Hapus
+                        <Link href={`/alat/${alat.id}/delete`} className="flex items-center gap-1">
+                          <Trash2 className="h-3 w-3" />
+                          Hapus
+                        </Link>
                       </Button>
                     </div>
                   </div>
@@ -321,15 +611,17 @@ export function AlatTable({ searchValue, onEdit, onDelete }: AlatTableProps) {
         </div>
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex justify-center mt-6">
-            <CustomPagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={setCurrentPage}
-            />
-          </div>
-        )}
+        <div className="mt-6 pt-4 border-t dark:border-red-900/20 border-gray-200">
+          <CustomPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            showInfo={true}
+            totalItems={filteredData.length}
+            startIndex={startIndex}
+            endIndex={endIndex}
+          />
+        </div>
 
         {/* Empty State */}
         {filteredData.length === 0 && (

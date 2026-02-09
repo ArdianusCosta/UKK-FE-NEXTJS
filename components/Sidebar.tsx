@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Home, Package, Users, BarChart3, Settings } from 'lucide-react';
+import { X, Home, Package, Users, BarChart3, Settings, ArrowRight, RotateCcw, Ticket } from 'lucide-react';
 import Link from 'next/link';
 
 interface SidebarProps {
@@ -11,6 +11,7 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [currentPath, setCurrentPath] = useState('/');
+  const [alatMenuOpen, setAlatMenuOpen] = useState(false);
 
   useEffect(() => {
     setCurrentPath(window.location.pathname);
@@ -18,10 +19,20 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const menuItems = [
     { icon: Home, label: 'Dashboard', href: '/' },
-    { icon: Package, label: 'Alat Peminjaman', href: '/alat' },
-    { icon: Users, label: 'Member', href: '#' },
-    { icon: BarChart3, label: 'Laporan', href: '#' },
-    { icon: Settings, label: 'Pengaturan', href: '#' },
+    { 
+      icon: Package, 
+      label: 'Alat Peminjaman', 
+      href: '/alat',
+      hasSubmenu: true,
+      submenuItems: [
+        { icon: Package, label: 'Data Alat', href: '/alat' },
+        { icon: RotateCcw, label: 'Pengembalian', href: '/pengembalian' },
+      ]
+    },
+    { icon: Users, label: 'Member', href: '/member' },
+    { icon: BarChart3, label: 'Laporan', href: '/laporan' },
+    { icon: Ticket, label: 'Tiket', href: '/tiket' },
+    { icon: Settings, label: 'Pengaturan', href: '/pengaturan' },
   ];
 
   return (
@@ -54,7 +65,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Logo/Title */}
         <div className="border-b dark:border-red-800 border-gray-200 px-6 py-8">
           <h1 className="text-xl font-bold dark:text-red-100 text-gray-900">
-            SPA Tools
+            SiPinjam
           </h1>
           <p className="text-xs dark:text-red-200 text-gray-500 mt-1">
             Sistem Peminjaman Alat
@@ -65,20 +76,74 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <nav className="space-y-2 px-4 py-6">
           {menuItems.map((item, index) => {
             const Icon = item.icon;
-            const isActive = currentPath === item.href;
+            const isActive = currentPath === item.href || (item.href === '/' && currentPath === '/');
+            const isSubmenuActive = item.submenuItems?.some(subItem => currentPath === subItem.href);
+            
             return (
-              <Link
-                key={index}
-                href={item.href}
-                className={`flex items-center gap-3 rounded-lg px-4 py-3 transition-all duration-200 ${
-                  isActive
-                    ? 'bg-red-700 text-white shadow-[0_0_15px_rgba(220,38,38,0.3)]'
-                    : 'dark:text-red-200 dark:hover:bg-red-800 dark:hover:text-white text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="text-sm font-medium">{item.label}</span>
-              </Link>
+              <div key={index}>
+                {item.hasSubmenu ? (
+                  <button
+                    onClick={() => {
+                      setAlatMenuOpen(!alatMenuOpen);
+                    }}
+                    className={`w-full flex items-center gap-3 rounded-lg px-4 py-3 transition-all duration-200 ${
+                      isActive || isSubmenuActive
+                        ? 'bg-red-700 text-white shadow-[0_0_15px_rgba(220,38,38,0.3)]'
+                        : 'dark:text-red-200 dark:hover:bg-red-800 dark:hover:text-white text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                    <span className="text-sm font-medium flex-1 text-left">{item.label}</span>
+                    <ArrowRight 
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        alatMenuOpen ? 'rotate-90' : ''
+                      }`} 
+                    />
+                  </button>
+                ) : (
+                  <Link
+                    href={item.href}
+                    onClick={() => onClose()}
+                    className={`flex items-center gap-3 rounded-lg px-4 py-3 transition-all duration-200 ${
+                      isActive
+                        ? 'bg-red-700 text-white shadow-[0_0_15px_rgba(220,38,38,0.3)]'
+                        : 'dark:text-red-200 dark:hover:bg-red-800 dark:hover:text-white text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                    <span className="text-sm font-medium">{item.label}</span>
+                  </Link>
+                )}
+                
+                {/* Submenu */}
+                {item.hasSubmenu && alatMenuOpen && (
+                  <div className="ml-4 mt-1 space-y-1">
+                    {item.submenuItems.map((subItem, subIndex) => {
+                      const SubIcon = subItem.icon;
+                      const isSubActive = currentPath === subItem.href;
+                      
+                      return (
+                        <Link
+                          key={subIndex}
+                          href={subItem.href}
+                          onClick={() => {
+                            setAlatMenuOpen(false);
+                            onClose();
+                          }}
+                          className={`flex items-center gap-3 rounded-lg px-4 py-2 transition-all duration-200 ${
+                            isSubActive
+                              ? 'bg-red-600 text-white'
+                              : 'dark:text-red-300 dark:hover:bg-red-800 dark:hover:text-white text-gray-500 hover:bg-gray-100 hover:text-gray-900'
+                          }`}
+                        >
+                          <SubIcon className="h-4 w-4" />
+                          <span className="text-sm">{subItem.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>
@@ -86,7 +151,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Footer Info */}
         <div className="absolute bottom-0 left-0 right-0 border-t dark:border-red-800 dark:bg-gradient-to-t dark:from-red-900 dark:to-red-950 bg-white px-6 py-4">
           <p className="text-xs dark:text-red-200 text-gray-400">
-            © 2024 SPA Tools. All rights reserved.
+            © 2024 SiPinjam. All rights reserved.
           </p>
         </div>
       </aside>

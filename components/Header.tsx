@@ -1,7 +1,9 @@
 'use client';
 
-import { Menu, Search, Bell, MessageSquare, User, Moon, Sun } from 'lucide-react';
+import { Menu, Search, Bell, MessageSquare, User, Moon, Sun, LogOut, Settings, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/contexts/ToastContext';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -10,12 +12,27 @@ interface HeaderProps {
 export function Header({ onMenuClick }: HeaderProps) {
   const [searchValue, setSearchValue] = useState('');
   const [isDark, setIsDark] = useState(false);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const { success, error } = useToast();
 
   useEffect(() => {
     const htmlElement = document.documentElement;
     const isDarkMode = htmlElement.classList.contains('dark');
     setIsDark(isDarkMode);
   }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isProfileDropdownOpen && !(event.target as Element).closest('.profile-dropdown')) {
+        setIsProfileDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isProfileDropdownOpen]);
 
   const toggleDarkMode = () => {
     const htmlElement = document.documentElement;
@@ -28,6 +45,23 @@ export function Header({ onMenuClick }: HeaderProps) {
       localStorage.setItem('theme', 'dark');
       setIsDark(true);
     }
+  };
+
+  const handleLogout = () => {
+    // Simulate logout
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    success('Logout Berhasil', 'Anda telah berhasil logout');
+    
+    // Redirect to login page (simulated)
+    setTimeout(() => {
+      window.location.href = '/login';
+    }, 1000);
+  };
+
+  const handleSettings = () => {
+    // Navigate to settings page
+    window.location.href = '/pengaturan';
   };
 
   return (
@@ -77,13 +111,42 @@ export function Header({ onMenuClick }: HeaderProps) {
             <MessageSquare className="h-5 w-5" />
           </button>
 
-          {/* Profile Avatar */}
-          <button className="flex items-center gap-2 rounded-lg px-3 py-2 dark:hover:bg-zinc-800 hover:bg-gray-100 transition-colors dark:border-red-900/30 border-gray-300 border">
-            <div className="h-6 w-6 rounded-full bg-gradient-to-br from-red-600 to-red-700 flex items-center justify-center">
-              <User className="h-3.5 w-3.5 text-white" />
-            </div>
-            <span className="text-sm font-medium dark:text-white text-gray-900 hidden sm:inline">Admin</span>
-          </button>
+          {/* Profile Avatar with Dropdown */}
+          <div className="relative profile-dropdown">
+            <button
+              onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+              className="flex items-center gap-2 rounded-lg px-3 py-2 dark:hover:bg-zinc-800 hover:bg-gray-100 transition-colors dark:border-red-900/30 border-gray-300 border"
+            >
+              <div className="h-6 w-6 rounded-full bg-gradient-to-br from-red-600 to-red-700 flex items-center justify-center">
+                <User className="h-3.5 w-3.5 text-white" />
+              </div>
+              <span className="text-sm font-medium dark:text-white text-gray-900 hidden sm:inline">Admin</span>
+              <ChevronDown className="h-4 w-4 dark:text-white text-gray-900" />
+            </button>
+
+            {/* Dropdown Menu */}
+            {isProfileDropdownOpen && (
+              <div className="absolute right-0 mt-2 w-48 rounded-lg shadow-lg dark:bg-zinc-900 bg-white border dark:border-red-900/20 border-gray-200 z-50">
+                <div className="py-1">
+                  <button
+                    onClick={handleSettings}
+                    className="flex items-center gap-2 w-full px-4 py-2 text-sm dark:text-white text-gray-900 hover:dark:bg-zinc-800 hover:bg-gray-100 transition-colors"
+                  >
+                    <Settings className="h-4 w-4" />
+                    Pengaturan
+                  </button>
+                  <div className="border-t dark:border-red-900/20 border-gray-200 my-1" />
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-2 w-full px-4 py-2 text-sm dark:text-red-400 text-red-600 hover:dark:bg-zinc-800 hover:bg-gray-100 transition-colors"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Logout
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>
