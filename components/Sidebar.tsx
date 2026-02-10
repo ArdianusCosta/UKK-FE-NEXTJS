@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Home, Package, Users, BarChart3, Settings, ArrowRight, RotateCcw, Ticket } from 'lucide-react';
+import { X, Home, Package, Users, BarChart3, Settings, ArrowRight, RotateCcw, Ticket, Shield, Key, UserCheck } from 'lucide-react';
 import Link from 'next/link';
 
 interface SidebarProps {
@@ -12,6 +12,7 @@ interface SidebarProps {
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [currentPath, setCurrentPath] = useState('/');
   const [alatMenuOpen, setAlatMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   useEffect(() => {
     setCurrentPath(window.location.pathname);
@@ -27,6 +28,17 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       submenuItems: [
         { icon: Package, label: 'Data Alat', href: '/alat' },
         { icon: RotateCcw, label: 'Pengembalian', href: '/pengembalian' },
+      ]
+    },
+    { 
+      icon: Users, 
+      label: 'Manajemen User', 
+      href: '/users',
+      hasSubmenu: true,
+      submenuItems: [
+        { icon: UserCheck, label: 'User Access', href: '/users' },
+        { icon: Shield, label: 'Roles', href: '/users/roles' },
+        { icon: Key, label: 'Permissions', href: '/users/permissions' },
       ]
     },
     { icon: Users, label: 'Member', href: '/member' },
@@ -78,13 +90,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             const Icon = item.icon;
             const isActive = currentPath === item.href || (item.href === '/' && currentPath === '/');
             const isSubmenuActive = item.submenuItems?.some(subItem => currentPath === subItem.href);
+            const isUserMenu = item.label === 'Manajemen User';
+            const menuOpen = isUserMenu ? userMenuOpen : alatMenuOpen;
+            const setMenuOpen = isUserMenu ? setUserMenuOpen : setAlatMenuOpen;
             
             return (
               <div key={index}>
                 {item.hasSubmenu ? (
                   <button
                     onClick={() => {
-                      setAlatMenuOpen(!alatMenuOpen);
+                      setMenuOpen(!menuOpen);
                     }}
                     className={`w-full flex items-center gap-3 rounded-lg px-4 py-3 transition-all duration-200 ${
                       isActive || isSubmenuActive
@@ -96,7 +111,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     <span className="text-sm font-medium flex-1 text-left">{item.label}</span>
                     <ArrowRight 
                       className={`h-4 w-4 transition-transform duration-200 ${
-                        alatMenuOpen ? 'rotate-90' : ''
+                        menuOpen ? 'rotate-90' : ''
                       }`} 
                     />
                   </button>
@@ -116,7 +131,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 )}
                 
                 {/* Submenu */}
-                {item.hasSubmenu && alatMenuOpen && (
+                {item.hasSubmenu && menuOpen && (
                   <div className="ml-4 mt-1 space-y-1">
                     {item.submenuItems.map((subItem, subIndex) => {
                       const SubIcon = subItem.icon;
@@ -127,7 +142,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                           key={subIndex}
                           href={subItem.href}
                           onClick={() => {
-                            setAlatMenuOpen(false);
+                            setMenuOpen(false);
                             onClose();
                           }}
                           className={`flex items-center gap-3 rounded-lg px-4 py-2 transition-all duration-200 ${

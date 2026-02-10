@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { usePagination } from '@/hooks/use-pagination';
+import { DeleteModal } from '@/components/DeleteModal';
 import { CustomPagination } from '@/components/CustomPagination';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -372,6 +373,70 @@ const mockAlatData = [
 
 export default function AlatTable({ searchValue }: AlatTableProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [selectedAlat, setSelectedAlat] = useState<any>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDelete = (alat: any) => {
+    setSelectedAlat(alat);
+    setDeleteModalOpen(true);
+  };
+
+  const handleEdit = (alat: any) => {
+    setSelectedAlat(alat);
+    setEditModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    setIsDeleting(true);
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      console.log('Deleting alat:', selectedAlat);
+      // Close modal after successful deletion
+      setDeleteModalOpen(false);
+      setSelectedAlat(null);
+    } catch (error) {
+      console.error('Error deleting alat:', error);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `fixed top-4 right-4 z-50 px-4 py-3 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full ${
+      type === 'success' ? 'bg-green-500 text-white' :
+      type === 'error' ? 'bg-red-500 text-white' :
+      'bg-blue-500 text-white'
+    }`;
+    toast.innerHTML = `
+      <div class="flex items-center gap-2">
+        ${type === 'success' ? '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>' :
+          type === 'error' ? '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>' :
+          '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>'}
+        <span>${message}</span>
+      </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Animate in
+    setTimeout(() => {
+      toast.classList.remove('translate-x-full');
+      toast.classList.add('translate-x-0');
+    }, 100);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+      toast.classList.add('translate-x-full');
+      setTimeout(() => {
+        document.body.removeChild(toast);
+      }, 300);
+    }, 3000);
+  };
 
   // Filter data based on search
   const filteredData = useMemo(() => {
@@ -523,21 +588,19 @@ export default function AlatTable({ searchValue }: AlatTableProps) {
                           </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem 
+                          onClick={() => handleEdit(alat)}
                           className="dark:text-white text-gray-900 dark:hover:bg-zinc-800 hover:bg-gray-100"
                         >
-                          <Link href={`/alat/${alat.id}/edit`} className="flex items-center gap-2 w-full">
-                            <Edit className="h-4 w-4" />
-                            Edit
-                          </Link>
+                          <Edit className="h-4 w-4" />
+                          <span>Edit</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="dark:border-red-900/20 border-gray-200" />
                         <DropdownMenuItem 
+                          onClick={() => handleDelete(alat)}
                           className="dark:text-red-400 text-red-600 dark:hover:bg-red-900/20 hover:bg-red-50"
                         >
-                          <Link href={`/alat/${alat.id}/delete`} className="flex items-center gap-2 w-full">
-                            <Trash2 className="h-4 w-4" />
-                            Hapus
-                          </Link>
+                          <Trash2 className="h-4 w-4" />
+                          <span>Hapus</span>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -586,21 +649,19 @@ export default function AlatTable({ searchValue }: AlatTableProps) {
                         variant="outline" 
                         size="sm"
                         className="dark:border-red-900/30 border-gray-300 dark:text-white text-gray-900 hover:dark:bg-zinc-800 hover:bg-gray-100"
+                        onClick={() => handleEdit(alat)}
                       >
-                        <Link href={`/alat/${alat.id}/edit`} className="flex items-center gap-1">
-                          <Edit className="h-3 w-3" />
-                          Edit
-                        </Link>
+                        <Edit className="h-3 w-3" />
+                        Edit
                       </Button>
                       <Button 
                         variant="outline" 
                         size="sm"
                         className="dark:border-red-900/30 border-gray-300 dark:text-red-400 text-red-600 hover:dark:bg-red-900/20 hover:bg-red-50"
+                        onClick={() => handleDelete(alat)}
                       >
-                        <Link href={`/alat/${alat.id}/delete`} className="flex items-center gap-1">
-                          <Trash2 className="h-3 w-3" />
-                          Hapus
-                        </Link>
+                        <Trash2 className="h-3 w-3" />
+                        Hapus
                       </Button>
                     </div>
                   </div>
@@ -634,6 +695,30 @@ export default function AlatTable({ searchValue }: AlatTableProps) {
           </div>
         )}
       </CardContent>
+    
+    {/* Delete Modal */}
+    <DeleteModal
+      isOpen={deleteModalOpen}
+      onClose={() => setDeleteModalOpen(false)}
+      onConfirm={confirmDelete}
+      title="Hapus Alat"
+      description="Menghapus alat ini akan menghapus semua data terkait termasuk riwayat peminjaman, pengembalian, dan semua data maintenance. Alat yang sedang dipinjam tidak dapat dihapus."
+      itemName={selectedAlat?.nama || ''}
+      details={selectedAlat ? [
+        { label: 'Kode Alat', value: selectedAlat.kode },
+        { label: 'Nama Alat', value: selectedAlat.nama },
+        { label: 'Kategori', value: selectedAlat.kategori },
+        { label: 'Merek', value: selectedAlat.merek },
+        { label: 'Kondisi', value: selectedAlat.kondisi },
+        { label: 'Lokasi', value: selectedAlat.lokasi },
+        { label: 'Status', value: selectedAlat.status === 'tersedia' ? 'Tersedia' : selectedAlat.status === 'dipinjam' ? 'Dipinjam' : selectedAlat.status === 'maintenance' ? 'Maintenance' : 'Rusak' },
+      ] : []}
+      affectedItems={selectedAlat ? [
+        { label: 'Riwayat Peminjaman', value: 'Akan dihapus semua data peminjaman' },
+        { label: 'Data Maintenance', value: 'Akan dihapus semua data maintenance' },
+      ] : []}
+      isDeleting={isDeleting}
+    />
     </Card>
   );
 }
