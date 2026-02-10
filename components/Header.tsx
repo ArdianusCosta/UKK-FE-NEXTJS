@@ -4,6 +4,7 @@ import { Menu, Search, Bell, MessageSquare, User, Moon, Sun, LogOut, Settings, C
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/contexts/ToastContext';
+import { useTheme } from 'next-themes';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -11,14 +12,13 @@ interface HeaderProps {
 
 export function Header({ onMenuClick }: HeaderProps) {
   const [searchValue, setSearchValue] = useState('');
-  const [isDark, setIsDark] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const { success, error } = useToast();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const htmlElement = document.documentElement;
-    const isDarkMode = htmlElement.classList.contains('dark');
-    setIsDark(isDarkMode);
+    setMounted(true);
   }, []);
 
   useEffect(() => {
@@ -35,16 +35,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   }, [isProfileDropdownOpen]);
 
   const toggleDarkMode = () => {
-    const htmlElement = document.documentElement;
-    if (isDark) {
-      htmlElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-      setIsDark(false);
-    } else {
-      htmlElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-      setIsDark(true);
-    }
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   const handleLogout = () => {
@@ -97,7 +88,7 @@ export function Header({ onMenuClick }: HeaderProps) {
             onClick={toggleDarkMode}
             className="rounded-lg p-2 dark:hover:bg-zinc-800 hover:bg-gray-100 transition-colors dark:text-white text-gray-900"
           >
-            {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            {mounted && theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
 
           {/* Notification Icon */}
