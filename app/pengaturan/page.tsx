@@ -13,12 +13,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/contexts/ToastContext';
+import { toast } from 'sonner';
 
 export default function PengaturanPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('profil');
-  const { success, error, info } = useToast();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
@@ -104,7 +103,7 @@ export default function PengaturanPage() {
     }
     localStorage.setItem('theme', settings.tema);
     
-    success('Pengaturan Disimpan', 'Semua perubahan pengaturan telah disimpan');
+    toast.success('Pengaturan Disimpan: Semua perubahan pengaturan telah disimpan');
   };
 
   const handleReset = () => {
@@ -159,7 +158,7 @@ export default function PengaturanPage() {
           ...prev,
           avatar: reader.result as string
         }));
-        success('Foto Profil Diubah', 'Foto profil berhasil diperbarui');
+        toast.success('Foto Profil Diubah: Foto profil berhasil diperbarui');
       };
       reader.readAsDataURL(file);
     }
@@ -695,7 +694,7 @@ export default function PengaturanPage() {
                                 className="dark:border-red-900/30 border-gray-300 dark:text-white text-gray-900"
                                 onClick={() => {
                                   navigator.clipboard.writeText(settings.apiKey);
-                                  success('API Key Disalin', 'API key telah disalin ke clipboard');
+                                  toast.success('API Key Disalin: API key telah disalin ke clipboard');
                                 }}
                               >
                                 <Key className="h-4 w-4 mr-2" />

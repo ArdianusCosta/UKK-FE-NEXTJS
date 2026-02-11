@@ -3,8 +3,9 @@
 import { Menu, Search, Bell, MessageSquare, User, Moon, Sun, LogOut, Settings, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { useToast } from '@/contexts/ToastContext';
+import { toast } from 'sonner';
 import { useTheme } from 'next-themes';
+import { NotificationCenter } from '@/components/NotificationCenter';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -13,7 +14,6 @@ interface HeaderProps {
 export function Header({ onMenuClick }: HeaderProps) {
   const [searchValue, setSearchValue] = useState('');
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const { success, error } = useToast();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -42,7 +42,7 @@ export function Header({ onMenuClick }: HeaderProps) {
     // Simulate logout
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    success('Logout Berhasil', 'Anda telah berhasil logout');
+    toast.success('Logout Berhasil: Anda telah berhasil logout');
     
     // Redirect to login page (simulated)
     setTimeout(() => {
@@ -91,14 +91,14 @@ export function Header({ onMenuClick }: HeaderProps) {
             {mounted && theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
 
-          {/* Notification Icon */}
-          <button className="relative rounded-lg p-2 dark:hover:bg-zinc-800 hover:bg-gray-100 transition-colors dark:text-white text-gray-900">
-            <Bell className="h-5 w-5" />
-            <span className="absolute top-1 right-1 h-2 w-2 bg-red-600 rounded-full shadow-[0_0_6px_rgba(220,38,38,0.6)]" />
-          </button>
+          {/* Notification Center */}
+          <NotificationCenter />
 
           {/* Message Icon */}
-          <button className="rounded-lg p-2 dark:hover:bg-zinc-800 hover:bg-gray-100 transition-colors dark:text-white text-gray-900 hidden sm:block">
+          <button 
+            onClick={() => window.location.href = '/chat'}
+            className="rounded-lg p-2 dark:hover:bg-zinc-800 hover:bg-gray-100 transition-colors dark:text-white text-gray-900 hidden sm:block"
+          >
             <MessageSquare className="h-5 w-5" />
           </button>
 

@@ -9,13 +9,15 @@ interface DeleteConfirmDialogProps {
   onClose: () => void;
   item: any;
   itemType: string;
+  onConfirm?: () => void;
+  isLoading?: boolean;
 }
 
-export function DeleteConfirmDialog({ isOpen, onClose, item, itemType }: DeleteConfirmDialogProps) {
+export function DeleteConfirmDialog({ isOpen, onClose, item, itemType, onConfirm, isLoading = false }: DeleteConfirmDialogProps) {
   const handleDelete = () => {
-    // TODO: Implement delete logic
-    console.log(`Deleting ${itemType}:`, item);
-    onClose();
+    if (onConfirm) {
+      onConfirm();
+    }
   };
 
   const getItemTitle = () => {
@@ -26,10 +28,14 @@ export function DeleteConfirmDialog({ isOpen, onClose, item, itemType }: DeleteC
         return item.nama || item.kode || 'item ini';
       case 'member':
         return item.nama || item.email || 'member ini';
+      case 'kategori alat':
+        return item.nama_kategori_alat || 'kategori alat ini';
       default:
         return 'item ini';
     }
   };
+
+  console.log('DeleteConfirmDialog - Item:', item); // Debug log
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -68,6 +74,13 @@ export function DeleteConfirmDialog({ isOpen, onClose, item, itemType }: DeleteC
                       <li>• Tindakan ini tidak dapat dibatalkan</li>
                     </>
                   )}
+                  {itemType === 'kategori alat' && (
+                    <>
+                      <li>• Data kategori alat akan dihapus secara permanen</li>
+                      <li>• Alat yang terkait mungkin terpengaruh</li>
+                      <li>• Tindakan ini tidak dapat dibatalkan</li>
+                    </>
+                  )}
                 </ul>
               </div>
             </div>
@@ -91,6 +104,19 @@ export function DeleteConfirmDialog({ isOpen, onClose, item, itemType }: DeleteC
               </div>
             </div>
           )}
+
+          {itemType === 'kategori alat' && item && (
+            <div className="dark:bg-zinc-800 bg-gray-50 rounded-lg p-3 text-xs">
+              <div className="grid grid-cols-2 gap-2 dark:text-gray-300 text-gray-700">
+                <div>
+                  <span className="font-medium">ID:</span> #{item.id || '-'}
+                </div>
+                <div>
+                  <span className="font-medium">Nama Kategori:</span> {item.nama_kategori_alat || '-'}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end gap-3 pt-4 border-t dark:border-red-900/20 border-gray-200">
@@ -103,10 +129,20 @@ export function DeleteConfirmDialog({ isOpen, onClose, item, itemType }: DeleteC
           </Button>
           <Button
             onClick={handleDelete}
-            className="bg-red-600 text-white hover:bg-red-700"
+            disabled={isLoading}
+            className="bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
           >
-            <Trash2 className="h-4 w-4 mr-2" />
-            Hapus
+            {isLoading ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                Menghapus...
+              </>
+            ) : (
+              <>
+                <Trash2 className="h-4 w-4 mr-2" />
+                Hapus
+              </>
+            )}
           </Button>
         </div>
       </DialogContent>

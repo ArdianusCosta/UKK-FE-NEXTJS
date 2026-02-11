@@ -3,8 +3,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useState } from "react"
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "sonner"
 import { ToastProvider } from "@/contexts/ToastContext"
-import { ToastContainer } from "@/components/ToastContainer"
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -29,7 +29,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       >
         <ToastProvider>
           {children}
-          <ToastContainer />
+          <Toaster position="top-right" />
         </ToastProvider>
       </ThemeProvider>
     </QueryClientProvider>

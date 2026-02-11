@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import { useToast } from '@/contexts/ToastContext';
+import { toast } from 'sonner';
 
 // Mock data untuk peminjaman aktif
 interface Peminjaman {
@@ -83,7 +83,6 @@ export default function PengembalianPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const { success, error, info } = useToast();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
@@ -124,19 +123,16 @@ export default function PengembalianPage() {
       
       // Show user-friendly error message
       if (err instanceof Error && err.name === 'NotAllowedError') {
-        error(
-          'Tidak dapat mengakses kamera',
-          'Silakan berikan izin kamera atau gunakan input manual'
+        toast.error(
+          'Tidak dapat mengakses kamera: Silakan berikan izin kamera atau gunakan input manual'
         );
       } else if (err instanceof Error && err.name === 'NotFoundError') {
-        error(
-          'Kamera tidak ditemukan',
-          'Silakan gunakan input manual untuk memasukkan kode QR'
+        toast.error(
+          'Kamera tidak ditemukan: Silakan gunakan input manual untuk memasukkan kode QR'
         );
       } else {
-        error(
-          'Error kamera',
-          'Silakan gunakan input manual untuk memasukkan kode QR'
+        toast.error(
+          'Error kamera: Silakan gunakan input manual untuk memasukkan kode QR'
         );
       }
     }
@@ -161,9 +157,9 @@ export default function PengembalianPage() {
         setSelectedPeminjaman(found);
         setIsScannerOpen(false);
         stopCamera();
-        info('QR Code berhasil dipindai', `Data ${found.alatName} ditemukan`);
+        toast.info(`QR Code berhasil dipindai: Data ${found.alatName} ditemukan`);
       } else {
-        error('QR Code tidak ditemukan', 'Kode QR tidak terdaftar dalam sistem');
+        toast.error('QR Code tidak ditemukan: Kode QR tidak terdaftar dalam sistem');
       }
       setIsProcessing(false);
     }, 1500);
@@ -180,9 +176,8 @@ export default function PengembalianPage() {
     if (selectedPeminjaman) {
       // TODO: Implement pengembalian logic
       console.log('Mengembalikan:', selectedPeminjaman);
-      success(
-        'Pengembalian Berhasil',
-        `${selectedPeminjaman.alatName} berhasil dikembalikan!`
+      toast.success(
+        `Pengembalian Berhasil: ${selectedPeminjaman.alatName} berhasil dikembalikan!`
       );
       setSelectedPeminjaman(null);
       setScannedResult('');

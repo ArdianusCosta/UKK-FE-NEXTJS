@@ -6,6 +6,12 @@ import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import { StatCard } from '@/components/StatCard';
 import { BorrowingTable } from '@/components/BorrowingTable';
+import { 
+  MonthlyTrendChart, 
+  CategoryDistributionChart, 
+  WeeklyActivityChart, 
+  TopBorrowedChart 
+} from '@/components/charts/DashboardCharts';
 
 export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -87,6 +93,17 @@ export default function Dashboard() {
                   trend={stat.trend}
                 />
               ))}
+            </div>
+
+            {/* Charts Grid */}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <MonthlyTrendChart />
+              <CategoryDistributionChart />
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <WeeklyActivityChart />
+              <TopBorrowedChart />
             </div>
 
             {/* Borrowing Table Section */}
